@@ -38,7 +38,7 @@ async function webp(st,tpl,prog,cancel,LIM=490000){const W=512,c=document.create
   let prev=null,durs=[];const ms=Math.round(1000/fps);
   for(let i=0;i<N;i++){if(cancel.stop)throw Error('batal');await seek(Engine.media,i/fps);await Engine.shot(st,tpl,i/fps,d);y.clearRect(0,0,W,W);y.drawImage(d,0,0,W,W);
    const I=y.getImageData(0,0,W,W).data,u=new Uint32Array(I.buffer);let x0=W,y0=W,x1=-1,y1=-1;if(prev){for(let r=0,p=0;r<W;r++)for(let k=0;k<W;k++,p++)if(u[p]!==prev[p]){const A=p*4;if(Math.abs(I[A]-prevB[A])+Math.abs(I[A+1]-prevB[A+1])+Math.abs(I[A+2]-prevB[A+2])+Math.abs(I[A+3]-prevB[A+3])>6){if(k<x0)x0=k;if(k>x1)x1=k;if(r<y0)y0=r;if(r>y1)y1=r}}}else{x0=y0=0;x1=y1=W-1}
-   prev=u;var prevB=I;if(x1<0){const h=F[F.length-1],v=(h[20]|h[21]<<8|h[22]<<16)+ms;u24(h,20,v);continue}
+   prev=u;var prevB=I;if(x1<0&&i==N-1&&F.length==1)x0=y0=0,x1=y1=1;if(x1<0){const h=F[F.length-1],v=(h[20]|h[21]<<8|h[22]<<16)+ms;u24(h,20,v);continue}
    x0&=~1;y0&=~1;const w=x1-x0+1,hh=y1-y0+1;let cc=c;if(w<W||hh<W){cc=document.createElement('canvas');cc.width=w;cc.height=hh;cc.getContext('2d').drawImage(c,x0,y0,w,hh,0,0,w,hh)}
    const b=await new Promise(r=>cc.toBlob(r,'image/webp',q));if(!b||b.type!='image/webp')throw Error('Browser ini belum bisa membuat WebP. Pakai MP4 saja, hasilnya sama di WhatsApp.');const a=new Uint8Array(await b.arrayBuffer()),dv=new DataView(a.buffer),K=[];let o=12;while(o+8<=a.length){const id=String.fromCharCode(...a.subarray(o,o+4)),n=dv.getUint32(o+4,true);if(id=='ALPH'||id=='VP8 '||id=='VP8L'){K.push(a.slice(o,o+8+n+(n&1)));if(id!='VP8 ')al=true}o+=8+n+(n&1)}
    const h=new Uint8Array(16);u24(h,0,x0/2);u24(h,3,y0/2);u24(h,6,w-1);u24(h,9,hh-1);u24(h,12,ms);h[15]=2;const f=chunk('ANMF',cat([h,...K]));F.push(f);sum+=f.length;prog((i+1)/N);if(i%3==0)await nap();if(sum>LIM&&i<N*.9&&pass<4){sum=sum/(i+1)*N;over=true;break}}
@@ -57,5 +57,5 @@ async function opus(buf,maks=9.9){const cfg={codec:'opus',sampleRate:48000,numbe
  const akhir=skip+N,perlu=Math.ceil(akhir/960),K=P.slice(0,perlu),seri=(Math.random()*4e9)>>>0,out=[halaman([head],2,0,seri,0),halaman([tag],0,0,seri,1)];for(let i=0,no=2;i<K.length;i+=50){const g=K.slice(i,i+50),z=i+50>=K.length;out.push(halaman(g,z?4:0,z?akhir:(i+g.length)*960,seri,no++))}
  return{blob:new Blob(out,{type:'audio/ogg'}),ext:'opus',detik:N/48000}}
 async function ikon(st,tpl,t){const d=cv();await seek(Engine.media,t);await Engine.shot(st,tpl,t,d);const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(d,0,0,96,96);return new Promise(r=>c.toBlob(r,'image/png'))}
-return{mp4,webp,png,opus,ikon,seek}
+const bisaOpus=()=>ok('AudioEncoder',{codec:'opus',sampleRate:48000,numberOfChannels:1,bitrate:48000});return{mp4,webp,png,opus,bisaOpus,ikon,seek}
 })();

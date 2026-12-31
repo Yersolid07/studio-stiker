@@ -1,35 +1,46 @@
 name: Aplikasi Android
 on:
   push:
-    branches: [main]
+    branches: [main, uji-android]
     paths: ['android/**', 'docs/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: android
+  group: android-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  apk:
+  bangun:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: '8.10.2' }
-      - name: Bangun APK
-        working-directory: android
+      - working-directory: android
         run: gradle --no-daemon assembleRelease assembleDebug
       - run: |
           cp android/app/build/outputs/apk/release/app-release.apk studio-stiker.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk studio-stiker-uji.apk
           ls -la *.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: studio-stiker.apk }
+        with: { name: apk, path: '*.apk' }
+  uji:
+    needs: bangun
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [33, 34, 35]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v5
+        with: { name: apk }
       - name: Nyalakan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -37,16 +48,27 @@ jobs:
       - name: Uji di emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node android/uji/uji.mjs || (adb logcat -d | grep -iE "StudioStiker|chromium|AndroidRuntime" | tail -60; exit 1)
+          script: node android/uji/uji.mjs || (adb logcat -d | grep -E "StudioStiker|chromium:|FATAL" | tail -80; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: hasil-uji, path: hasil }
-      - name: Terbitkan
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release create "v1.0.${{ github.run_number }}" studio-stiker.apk --title "Studio Stiker 1.0.${{ github.run_number }}" --notes "Pasang studio-stiker.apk di Android 8 atau lebih baru. Stiker bersuara butuh WhatsApp 2.26.48.10 atau lebih baru." --latest
+        with: { name: 'hasil-uji-${{ matrix.api }}', path: hasil }
+      - name: Simpan tangkapan layar
+        if: always() && github.ref == 'refs/heads/uji-android'
+        run: |
+          git config user.name github-actions && git config user.email actions@github.com
+          git checkout --orphan tangkapan && git rm -rfq --cached . && git add -f hasil/*.png && git commit -qm "Tangkapan layar uji" && git push -f origin HEAD:tangkapan-${{ matrix.api }}
+  terbit:
+    if: github.ref == 'refs/heads/main'
+    needs: uji
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with: { name: apk }
+      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+        run: gh release create "v1.0.${{ github.run_number }}" studio-stiker.apk --target "${{ github.sha }}" --title "Studio Stiker 1.0.${{ github.run_number }}" --notes "Pasang studio-stiker.apk di Android 8 atau lebih baru. Stiker bersuara butuh WhatsApp 2.26.48.10 atau lebih baru." --latest

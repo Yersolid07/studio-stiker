@@ -9,7 +9,7 @@ let hal;for(let i=0;i<60&&!hal;i++){await tidur(2000);try{const pid=teks('shell'
 pasti(hal,'WebView terbuka');console.log((await(await fetch('http://127.0.0.1:9333/json/version')).json()).Browser);
 const ws=new WebSocket(hal.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});let no=0;const T={};
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){T[m.id](m);delete T[m.id]}else if(m.method=='Runtime.exceptionThrown')console.log('JS',m.params.exceptionDetails.exception?.description)};
-const kirim=(method,params={})=>new Promise(r=>{T[++no]=r;ws.send(JSON.stringify({id:no,method,params}))});await kirim('Runtime.enable');
+const kirim=(method,params={})=>new Promise(r=>{T[++no]=r;ws.send(JSON.stringify({id:no,method,params}))});ws.onclose=()=>{console.log('GAGAL: sambungan ke aplikasi terputus');process.exit(1)};await kirim('Runtime.enable');
 const js=async e=>{const r=await kirim('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});if(r.result.exceptionDetails)throw Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result.result.value};
 const foto=n=>fs.writeFileSync(`hasil/${n}.png`,adb('exec-out','screencap','-p'));
 const tunggu=async(e,p,s=60)=>{for(let i=0;i<s*2;i++){if(await js(e))return;await tidur(500)}foto('gagal');throw Error('Terlalu lama menunggu: '+p)};
@@ -26,7 +26,7 @@ const ambil=n=>{const b=adb('exec-out','content','read','--uri',`${OT}/stickers_
 const ik=ambil('ikon.png');pasti(ik.readUInt32BE(16)==96&&ik.readUInt32BE(20)==96&&ik.length<=51200,'ikon 96×96, '+ik.length+' byte');
 for(const b of q.split('\n')){const g=ambil(b.match(/sticker_file_name=([^,]+)/)[1]),s=ambil(b.match(/sticker_sound_file_name=([^,\s]+)/)[1]);
  let o=12,ms=0,min=1e9,n=0;const W=g.readUIntLE(24,3)+1,H=g.readUIntLE(27,3)+1;while(o+8<=g.length){const c=g.toString('latin1',o,o+4),z=g.readUInt32LE(o+4);if(c=='ANMF'){const d=g.readUIntLE(o+20,3);ms+=d;min=Math.min(min,d);n++}o+=8+z+(z&1)}
- pasti(W==512&&H==512&&n>1&&min>=8&&ms<=10000&&g.length<=512000,`gambar ${n} frame, ${ms} ms, ${g.length} byte`);
+ pasti(W==512&&H==512&&n>1&&min>=8&&ms<=10000&&g.length>60000&&g.length<=512000,`gambar ${n} frame, ${ms} ms, ${g.length} byte`);
  const k=s.lastIndexOf('OggS'),d=(Number(s.readBigUInt64LE(k+6))-s.readUInt16LE(38))/48;pasti(s.toString('latin1',0,4)=='OggS'&&s.toString('latin1',28,36)=='OpusHead'&&s[37]==1&&d>0&&d<=10000&&s.length<=262144,`suara Opus ${Math.round(d)} ms, ${s.length} byte`);pasti(Math.abs(d-ms)<250,'gambar dan suara sama panjang')}
 pasti(await js(`StikerApp.kirim(${JSON.stringify(id)})`)=='WhatsApp belum terpasang di HP ini.','pesan tanpa WhatsApp');
 pasti(await js("StikerApp.unduh('uji.png','image/png',document.createElement('canvas').toDataURL('image/png').split(',')[1])")=='ok','simpan ke galeri');
