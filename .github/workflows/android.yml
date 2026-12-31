@@ -1,7 +1,7 @@
 name: Aplikasi Android
 on:
   push:
-    branches: [main]
+    branches: [main, uji-android]
     paths: ['android/**', 'docs/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
@@ -43,10 +43,11 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node android/uji/uji.mjs || (adb logcat -d | grep -iE "StudioStiker|chromium|AndroidRuntime" | tail -60; exit 1)
+          script: node android/uji/uji.mjs || (adb logcat -d | grep -E "StudioStiker|chromium:|Adreno|GLES|FATAL" | tail -80; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: hasil-uji, path: hasil }
       - name: Terbitkan
+        if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: gh release create "v1.0.${{ github.run_number }}" studio-stiker.apk --title "Studio Stiker 1.0.${{ github.run_number }}" --notes "Pasang studio-stiker.apk di Android 8 atau lebih baru. Stiker bersuara butuh WhatsApp 2.26.48.10 atau lebih baru." --latest
