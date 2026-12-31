@@ -15,12 +15,6 @@ const foto=n=>fs.writeFileSync(`hasil/${n}.png`,adb('exec-out','screencap','-p')
 const tunggu=async(e,p,s=60)=>{for(let i=0;i<s*2;i++){if(await js(e))return;await tidur(500)}foto('gagal');throw Error('Terlalu lama menunggu: '+p)};
 await tunggu("!!(self.__st&&document.querySelector('#save')&&document.querySelector('[data-t=template]'))",'studio siap',120);await tidur(4000);foto('1-studio');
 pasti(await js("isSecureContext&&!!self.AudioEncoder&&!!self.VideoEncoder&&!!StikerApp.tambah"),'WebCodecs dan jembatan tersedia');
-if(process.env.GH_DIAG||true){await kirim('Page.enable');await kirim('Page.addScriptToEvaluateOnNewDocument',{source:"const G=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t,o){const c=G.call(this,t,o);if(/webgl/.test(t)&&c)self.__gl=c;return c}"});await kirim('Page.reload');await tidur(4000);await tunggu("!!(self.__st&&self.__gl&&document.querySelector('[data-t=template]'))",'muat ulang',120);await tidur(5000);
-console.log('DIAG',await js(`(async()=>{const g=__gl,c=g.canvas,o={};const e=g.getExtension('WEBGL_debug_renderer_info');o.r=e&&g.getParameter(e.UNMASKED_RENDERER_WEBGL);o.v=g.getParameter(g.VERSION);o.lost=g.isContextLost();o.err=g.getError();o.wh=[c.width,c.height];
-const n=a=>{let k=0;for(let i=3;i<a.length;i+=4)if(a[i]>9)k++;return k};const b=new Uint8Array(c.width*c.height*4);g.readPixels(0,0,c.width,c.height,g.RGBA,g.UNSIGNED_BYTE,b);o.baca=n(b);
-for(const w of [true,false]){const d=document.createElement('canvas');d.width=d.height=c.width;const x=d.getContext('2d',{willReadFrequently:w});x.drawImage(c,0,0);o['gambar_'+w]=n(x.getImageData(0,0,d.width,d.height).data)}
-{const d=document.createElement('canvas');d.width=d.height=c.width;const x=d.getContext('2d',{willReadFrequently:true});x.drawImage(await createImageBitmap(c),0,0);o.bitmap=n(x.getImageData(0,0,d.width,d.height).data)}
-o.layar=[...document.querySelectorAll('canvas')].map(k=>{const x=k.getContext('2d');return [k.width,k.height,x?n(x.getImageData(0,0,k.width,k.height).data):-1]});return JSON.stringify(o)})()`))}
 const klik=s=>js(`document.querySelector(${JSON.stringify(s)}).click()`);
 for(const [i,t] of ['jepret','goyang','nikah'].entries()){await js("document.querySelector('#dlg').open&&document.querySelector('#dlg').close()");await klik('[data-t=template]');await klik(`[data-a=tpl][data-v=${t}]`);await tidur(500);await klik('#save');await tidur(300);if(!i)foto('2-simpan');const t0=Date.now();await klik('[data-s=wa]');
  await tunggu("!!document.querySelector('[data-s=kirimwa],#dlg [data-s=back]')",'stiker '+t,400);const h=await js("document.querySelector('#dlg').innerText");console.log(t,(Date.now()-t0)/1000+' detik |',h.replace(/\s+/g,' '));pasti(h.includes('masuk paket'),'stiker '+t+' dibuat');
@@ -32,7 +26,7 @@ const ambil=n=>{const b=adb('exec-out','content','read','--uri',`${OT}/stickers_
 const ik=ambil('ikon.png');pasti(ik.readUInt32BE(16)==96&&ik.readUInt32BE(20)==96&&ik.length<=51200,'ikon 96×96, '+ik.length+' byte');
 for(const b of q.split('\n')){const g=ambil(b.match(/sticker_file_name=([^,]+)/)[1]),s=ambil(b.match(/sticker_sound_file_name=([^,\s]+)/)[1]);
  let o=12,ms=0,min=1e9,n=0;const W=g.readUIntLE(24,3)+1,H=g.readUIntLE(27,3)+1;while(o+8<=g.length){const c=g.toString('latin1',o,o+4),z=g.readUInt32LE(o+4);if(c=='ANMF'){const d=g.readUIntLE(o+20,3);ms+=d;min=Math.min(min,d);n++}o+=8+z+(z&1)}
- pasti(W==512&&H==512&&n>1&&min>=8&&ms<=10000&&g.length<=512000,`gambar ${n} frame, ${ms} ms, ${g.length} byte`);
+ pasti(W==512&&H==512&&n>1&&min>=8&&ms<=10000&&g.length>60000&&g.length<=512000,`gambar ${n} frame, ${ms} ms, ${g.length} byte`);
  const k=s.lastIndexOf('OggS'),d=(Number(s.readBigUInt64LE(k+6))-s.readUInt16LE(38))/48;pasti(s.toString('latin1',0,4)=='OggS'&&s.toString('latin1',28,36)=='OpusHead'&&s[37]==1&&d>0&&d<=10000&&s.length<=262144,`suara Opus ${Math.round(d)} ms, ${s.length} byte`);pasti(Math.abs(d-ms)<250,'gambar dan suara sama panjang')}
 pasti(await js(`StikerApp.kirim(${JSON.stringify(id)})`)=='WhatsApp belum terpasang di HP ini.','pesan tanpa WhatsApp');
 pasti(await js("StikerApp.unduh('uji.png','image/png',document.createElement('canvas').toDataURL('image/png').split(',')[1])")=='ok','simpan ke galeri');
