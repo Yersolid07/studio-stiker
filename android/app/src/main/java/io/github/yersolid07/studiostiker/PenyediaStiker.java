@@ -68,6 +68,12 @@ public class PenyediaStiker extends ContentProvider {
 
     @Override
     public AssetFileDescriptor openAssetFile(Uri uri, String mode) throws FileNotFoundException {
+        ParcelFileDescriptor f = openFile(uri, mode);
+        return new AssetFileDescriptor(f, 0, f.getStatSize());
+    }
+
+    @Override
+    public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         List<String> j = uri.getPathSegments();
         Context c = getContext();
         if (c == null || j.size() != 3 || !j.get(0).equals("stickers_asset")) throw new FileNotFoundException(uri.toString());
@@ -84,8 +90,7 @@ public class PenyediaStiker extends ContentProvider {
             throw new FileNotFoundException(e.getMessage());
         }
         if (!ada) throw new FileNotFoundException(uri.toString());
-        File f = new File(Paket.folder(c, j.get(1)), j.get(2));
-        return new AssetFileDescriptor(ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY), 0, f.length());
+        return ParcelFileDescriptor.open(new File(Paket.folder(c, j.get(1)), j.get(2)), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
