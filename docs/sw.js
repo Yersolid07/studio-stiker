@@ -1,4 +1,4 @@
-const V='stiker-cf87b6fb',A='stiker-aset-1',INTI=['./','app.cf87b6fb.js','t.webp','manifest.webmanifest',...['hitam','rakun','babi','anjing'].flatMap(k=>['f/'+k+'.webp','f/bulu_'+k+'.webp'])];
+const V='stiker-eab8d046',A='stiker-aset-1',INTI=['./','app.eab8d046.js','t.webp','manifest.webmanifest',...['hitam','rakun','babi','anjing'].flatMap(k=>['f/'+k+'.webp','f/bulu_'+k+'.webp'])];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(INTI)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('stiker-')&&x!=V&&x!=A).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET')return;const huruf=/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);if(u.origin!=location.origin&&!huruf)return;

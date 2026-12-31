@@ -356,7 +356,12 @@ const prop=n=>{let p=props[n];if(!p){p=props[n]=PROPS[n]();const w=new T.Group()
 function place(n,pos,r=[0,0,0],s=1,par){const p=prop(n);(par||stage).add(p);p.visible=true;p.position.set(...pos);p.rotation.set(...r);if(Array.isArray(s))p.scale.set(...s);else p.scale.setScalar(max(.0001,s));return p.userData}
 const hold=(c,n,pos,r,s)=>place(n,pos,r,s,c.g);
 const cam=o=>Object.assign(cf,o);
-function draw(st,tpl,t,cx=ox){
+// WebView lama kadang memberi kanvas 3D yang mati saat aplikasi baru dibuka: perintah gambar diterima tapi hasilnya kosong.
+// Uji dengan satu piksel; kalau mati, alokasikan ulang kanvasnya.
+function sehat(){const g=gl.getContext();if(g.isContextLost())return false;const f=g.getParameter(g.FRAMEBUFFER_BINDING),w=g.getParameter(g.COLOR_CLEAR_VALUE),s=g.isEnabled(g.SCISSOR_TEST),p=new Uint8Array(4);g.bindFramebuffer(g.FRAMEBUFFER,null);g.disable(g.SCISSOR_TEST);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,p);g.clearColor(w[0],w[1],w[2],w[3]);if(s)g.enable(g.SCISSOR_TEST);g.bindFramebuffer(g.FRAMEBUFFER,f);return p[3]>250}
+function pulih(){for(let i=0;i<3;i++){if(sehat())return true;gl.resetState();gl.setSize(qn+2,qn+2,false);gl.setSize(qn,qn,false)}return sehat()}
+let gambarKe=0;
+function draw(st,tpl,t,cx=ox){if(gambarKe++<60||gambarKe%150==0)pulih();
  const Q=QS[st.mutu]||QS.sedang,D=st.dur,ks=cx.canvas.width/S;t=min(D-.001,floor(t*Q.fps+.001)/Q.fps);if(!tpl.media)ukur(Q.px);
  flashA=0;tint=null;
  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cx.canvas.width,cx.canvas.height);cx.setTransform(ks,0,0,ks,0,0);
@@ -396,8 +401,8 @@ function fotoTajam(st,t,Q,dst){const lv={};for(const k in fotoQ){const q=fotoQ[k
   L.forEach((v,m)=>{m.colorWrite=v[0];m.depthWrite=v[1]});if(!ada)continue;
   const x=lapis.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,S,S);x.imageSmoothingQuality='high';x.drawImage(gl.domElement,0,qn-px,px,px,0,0,S,S);x.globalCompositeOperation='source-atop';if(tint){x.fillStyle=tint;x.fillRect(0,0,S,S)}if(flashA>0){x.fillStyle=`rgba(255,255,255,${clamp(flashA)})`;x.fillRect(0,0,S,S)}x.globalCompositeOperation='destination-out';caps(x,st,min(st.dur-.001,floor(t*Q.fps+.001)/Q.fps));x.globalCompositeOperation='source-over';
   dst.drawImage(lapis,0,0,dst.canvas.width,dst.canvas.height)}}
-async function shot(st,tpl,t,dst){if(gl.getContext().isContextLost())throw Error('Grafis HP sempat terputus, jadi stikernya dibatalkan supaya tidak kosong. Tutup lalu buka lagi studionya, lalu coba sekali lagi.');const kurang=tpl.media?[]:butuh(st);if(kurang.length)await Promise.all(kurang.map(ambilMuka)).catch(()=>{});const Q=QS[st.mutu]||QS.sedang,x=dst.getContext('2d'),al=st.bg=='bening'&&!tpl.media;if(Q.px==S&&dst.width==S){draw(st,tpl,t,x);return}
+async function shot(st,tpl,t,dst){if(!pulih())throw Error('Grafis HP sempat terputus, jadi stikernya dibatalkan supaya tidak kosong. Tutup lalu buka lagi studionya, lalu coba sekali lagi.');const kurang=tpl.media?[]:butuh(st);if(kurang.length)await Promise.all(kurang.map(ambilMuka)).catch(()=>{});const Q=QS[st.mutu]||QS.sedang,x=dst.getContext('2d'),al=st.bg=='bening'&&!tpl.media;if(Q.px==S&&dst.width==S){draw(st,tpl,t,x);return}
  const c=small(st);draw(st,tpl,t,c.getContext('2d',{willReadFrequently:true}));let lp=null;if(!tpl.media&&Object.values(fotoQ).some(q=>q&&QS[q].px>Q.px)){lp=document.createElement('canvas');lp.width=lp.height=S;fotoTajam(st,t,Q,lp.getContext('2d'))}crunch(c,Q);let im=c;if(Q.q&&!al){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',Q.q));if(b)try{im=await createImageBitmap(b)}catch{}}
  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,dst.width,dst.height);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='low';x.drawImage(im,0,0,dst.width,dst.height);im.close?.();if(lp)x.drawImage(lp,0,0,dst.width,dst.height)}
-return{get ver(){return ver},get gl(){return gl},init,load,draw,shot,fotoQ,QS,FACES,EKS,POLA,WARNA,norm,PEOPLE,setFace,faceTex,out,S,SPEC,ACC,BG,FONTS,capBox,setPhoto,setMedia:m=>media=m,get media(){return media},U:{clamp,lerp,E,B,H,on,WR}}
+return{get ver(){return ver},init,load,draw,shot,fotoQ,QS,FACES,EKS,POLA,WARNA,norm,PEOPLE,setFace,faceTex,out,S,SPEC,ACC,BG,FONTS,capBox,setPhoto,setMedia:m=>media=m,get media(){return media},U:{clamp,lerp,E,B,H,on,WR}}
 })();
