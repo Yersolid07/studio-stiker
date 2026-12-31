@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Studio Stiker</string>
+    <color name="ikon">#FFD0DE</color>
+    <style name="Tema" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">@color/ikon</item>
+        <item name="android:colorAccent">#C81E56</item>
+    </style>
+</resources>

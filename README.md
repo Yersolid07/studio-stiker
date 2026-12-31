@@ -10,6 +10,14 @@ Bikin stiker WhatsApp bersuara bergaya meme, langsung di browser. Tidak ada serv
 - 78 efek suara dan 26 lagu, plus audio dari file sendiri
 - Kualitas Burik, Sedang, atau HD; simpan ke MP4, WebP, atau PNG
 
+## Aplikasi Android
+
+WhatsApp memotong stiker buatan sendiri dari video menjadi 5 detik. Lewat paket stiker, batasnya 10 detik dan tetap bersuara. Aplikasi ini berisi studio yang sama, ditambah tombol **Tambah ke WhatsApp**.
+
+**Unduh:** [studio-stiker.apk](https://github.com/Yersolid07/studio-stiker/releases/latest/download/studio-stiker.apk) (Android 8 ke atas, WhatsApp 2.26.48.10 ke atas untuk suara)
+
+APK dibangun dan diuji di emulator oleh GitHub Actions setiap kali `docs/` atau `android/` berubah. `android/kunci-uji.jks` adalah kunci uji coba yang sengaja publik; pakai kunci sendiri kalau mau menerbitkan ke Play Store.
+
 ## Pengembangan
 
 ```

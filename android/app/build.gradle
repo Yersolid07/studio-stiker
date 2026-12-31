@@ -1,0 +1,40 @@
+plugins { id 'com.android.application' }
+
+def nomor = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+
+android {
+    namespace 'io.github.yersolid07.studiostiker'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'io.github.yersolid07.studiostiker'
+        minSdk 26
+        targetSdk 34
+        versionCode nomor
+        versionName "1.0.$nomor"
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+    androidResources { noCompress 'webp', 'opus', 'mp3' }
+    signingConfigs {
+        // Kunci uji coba, sengaja publik supaya pembaruan APK bisa dipasang menimpa versi lama.
+        // Untuk Play Store, buat kunci sendiri dan jangan simpan di repo.
+        uji {
+            storeFile file('../kunci-uji.jks')
+            storePassword 'studiostiker'
+            keyAlias 'uji'
+            keyPassword 'studiostiker'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.uji }
+        release { signingConfig signingConfigs.uji; minifyEnabled false }
+    }
+}
+
+// Isi studio diambil langsung dari hasil build web supaya situs dan aplikasi selalu sama.
+def salinWeb = tasks.register('salinWeb', Sync) {
+    from('../../docs') { exclude 'sw.js', 'aset/og.jpg' }
+    into layout.buildDirectory.dir('web/web')
+}
+android.sourceSets.main.assets.srcDir layout.buildDirectory.dir('web')
+tasks.named('preBuild') { dependsOn salinWeb }
