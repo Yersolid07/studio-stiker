@@ -367,8 +367,8 @@ function draw(st,tpl,t,cx=ox){
  if(!bgs[st.bg])bgs[st.bg]=BG[st.bg].f();const bg=bgs[st.bg];if(bgNow!=bg){if(bgNow)scene.remove(bgNow.g);scene.add(bg.g);bgNow=bg;scene.background=bg.bg;const l=bg.li||[1.6,1.15,'#fff'];key.intensity=l[0]*1.25;hemi.intensity=l[1]*.95;key.color.set(l[2]);scene.environment=envTex}
  bg.g.traverse(o=>{if(o.userData.awan){o.userData.x0??=o.position.x;o.position.x=o.userData.x0+sin(t/D*PI*2)*.25}if(o.userData.sorot!=null)o.rotation.set(.15,0,sin(t*2+o.userData.sorot*2)*.3);if(o.userData.lampu!=null)o.material.color.set((o.userData.lampu+floor(t*6))%3?'#a8703a':'#fff6c8')});
  cf={d:6.4,y:.35,x:0,ty:1.12,tz:0,yaw:.13*sin(t/D*PI*2),roll:0,fov:30,shake:0};
- tpl.a(t,{A:cs[0],B:cs[1],D,place,hold,cam,put,fx,st,flash:a=>flashA=max(flashA,a),tint:(c)=>tint=c});
- cs.forEach((c,i)=>c.apply(t+i*.9));
+ const w=st.w||1;tpl.a(t*w,{A:cs[0],B:cs[1],D:D*w,place,hold,cam,put,fx,st,flash:a=>flashA=max(flashA,a),tint:(c)=>tint=c});
+ cs.forEach((c,i)=>c.apply(t*w+i*.9));
  for(const k in INS){const I=INS[k];I.m.count=I.n;I.m.visible=I.n>0;I.m.instanceMatrix.needsUpdate=true;I.m.instanceColor.needsUpdate=true}
  const c=cf,z=st.zoom||1,yaw=c.yaw+(st.yaw||0),d=c.d/z,sx=c.shake*(H(floor(t*24))-.5),sy=c.shake*(H(floor(t*24)+9)-.5);
  const tx=c.x-(st.mx||0)*2,ty=c.ty+(st.my||0)*2;camera.fov=c.fov;camera.position.set(tx+sin(yaw)*d+sx,max(.12,ty+c.y+sy),c.tz+cos(yaw)*d);camera.up.set(sin(c.roll),cos(c.roll),0);camera.lookAt(tx+sx,ty+sy,c.tz);camera.updateProjectionMatrix();
