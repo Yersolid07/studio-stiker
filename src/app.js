@@ -142,5 +142,5 @@ async function boot(d){let s=d?.st,sv={};try{sv=JSON.parse(localStorage.getItem(
  huruf();ready=true;requestAnimationFrame(frame);rethumb()}
 self.claude?.hot?.snapshot?.(()=>({st:{...st,clips:[]}}));if(self.claude?.hot?.ready)self.claude.hot.ready(boot);else boot(self.claude?.hot?.data);
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||dlg.open)return;if(e.code=='Space'&&e.target==document.body){e.preventDefault();$('pl').click()}if((e.ctrlKey||e.metaKey)&&e.key=='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}});
-self.__st={get st(){return st},clips,ph};
+self.__st={get st(){return st},clips,ph,Engine};
 }

@@ -15,6 +15,15 @@ const foto=n=>fs.writeFileSync(`hasil/${n}.png`,adb('exec-out','screencap','-p')
 const tunggu=async(e,p,s=60)=>{for(let i=0;i<s*2;i++){if(await js(e))return;await tidur(500)}foto('gagal');throw Error('Terlalu lama menunggu: '+p)};
 await tunggu("!!(self.__st&&document.querySelector('#save')&&document.querySelector('[data-t=template]'))",'studio siap',120);await tidur(4000);foto('1-studio');
 pasti(await js("isSecureContext&&!!self.AudioEncoder&&!!self.VideoEncoder&&!!StikerApp.tambah"),'WebCodecs dan jembatan tersedia');
+const DIAG=`(async()=>{const o={},R=__st.Engine.gl,g=R.getContext(),c=R.domElement;const n=a=>{let k=0;for(let i=3;i<a.length;i+=4)if(a[i]>9)k++;return k};
+const lihat=(q,k)=>{const g=q.getContext?q.getContext('webgl2'):q,b=new Uint8Array(q.width*q.height*4);g.readPixels(0,0,q.width,q.height,g.RGBA,g.UNSIGNED_BYTE,b);const d=document.createElement('canvas');d.width=d.height=q.width;const x=d.getContext('2d',{willReadFrequently:true});x.drawImage(q,0,0);o[k]=[n(b),n(x.getImageData(0,0,d.width,d.height).data)]};
+const T=()=>{const d=document.createElement('canvas');d.width=d.height=720;return __st.Engine.shot(__st.st,TPL,1,d).then(()=>n(d.getContext('2d').getImageData(0,0,720,720).data))};
+o.info=R.info.render.triangles;o.tek=R.info.memory.textures;o.prog=R.info.programs.map(p=>p.diagnostics?1:0).join('');o.err=g.getError();o.attr=JSON.stringify(g.getContextAttributes());o.fb=g.checkFramebufferStatus(g.FRAMEBUFFER);lihat(c,'awal');
+g.disable(g.SCISSOR_TEST);g.bindFramebuffer(g.FRAMEBUFFER,null);g.clearColor(1,0,0,1);g.clear(g.COLOR_BUFFER_BIT);lihat(c,'hapus_merah');g.clearColor(0,0,0,0);
+{const q=document.createElement('canvas');q.width=q.height=64;const h=q.getContext('webgl2');h.clearColor(1,0,0,1);h.clear(h.COLOR_BUFFER_BIT);lihat(q,'konteks_baru')}
+{const q=document.createElement('canvas');q.width=q.height=64;const h=q.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true});h.clearColor(1,0,0,1);h.clear(h.COLOR_BUFFER_BIT);lihat(q,'baru_tanpa_aa')}
+R.resetState();R.setSize(300,300,false);R.setSize(230,230,false);await new Promise(r=>setTimeout(r,1500));lihat(c,'setelah_ukur');o.tri2=R.info.render.triangles;return JSON.stringify(o)})()`;
+await tidur(3000);console.log('DIAG1',await js(DIAG).catch(e=>e.message));await tidur(3000);console.log('DIAG2',await js(DIAG).catch(e=>e.message));await kirim('Page.reload');await tidur(12000);console.log('DIAG3',await js(DIAG).catch(e=>e.message));
 const klik=s=>js(`document.querySelector(${JSON.stringify(s)}).click()`);
 for(const [i,t] of ['jepret','goyang','nikah'].entries()){await js("document.querySelector('#dlg').open&&document.querySelector('#dlg').close()");await klik('[data-t=template]');await klik(`[data-a=tpl][data-v=${t}]`);await tidur(500);await klik('#save');await tidur(300);if(!i)foto('2-simpan');const t0=Date.now();await klik('[data-s=wa]');
  await tunggu("!!document.querySelector('[data-s=kirimwa],#dlg [data-s=back]')",'stiker '+t,400);const h=await js("document.querySelector('#dlg').innerText");console.log(t,(Date.now()-t0)/1000+' detik |',h.replace(/\s+/g,' '));pasti(h.includes('masuk paket'),'stiker '+t+' dibuat');

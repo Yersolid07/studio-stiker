@@ -35,7 +35,8 @@ jobs:
       fail-fast: false
       matrix:
         # Android 14 dilewati karena GPU tiruan di emulatornya sering mati sendiri.
-        api: [33, 35]
+        api: [33, 34, 35]
+        ulang: [1, 2]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -58,12 +59,12 @@ jobs:
           script: node android/uji/uji.mjs || (adb logcat -d | grep -E "StudioStiker|chromium:|FATAL" | tail -80; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'hasil-uji-${{ matrix.api }}', path: hasil }
+        with: { name: 'hasil-uji-${{ matrix.api }}-${{ matrix.ulang }}', path: hasil }
       - name: Simpan tangkapan layar
-        if: always() && matrix.api == 35 && github.ref == 'refs/heads/uji-android'
+        if: always() && matrix.ulang == 1 && github.ref == 'refs/heads/uji-android'
         run: |
           git config user.name github-actions && git config user.email actions@github.com
-          git checkout --orphan tangkapan && git rm -rfq --cached . && git add -f hasil/[1-4]-*.png && git commit -qm "Tangkapan layar uji" && git push -f origin tangkapan
+          git checkout --orphan tangkapan && git rm -rfq --cached . && git add -f hasil/*.png && git commit -qm "Tangkapan layar uji" && git push -f origin HEAD:tangkapan-${{ matrix.api }}
   terbit:
     if: github.ref == 'refs/heads/main'
     needs: uji
