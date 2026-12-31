@@ -13,6 +13,15 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, gpu: swangle_indirect }
+          - { api: 35, gpu: swiftshader_indirect }
+          - { api: 33, gpu: swiftshader_indirect }
+          - { api: 31, gpu: swiftshader_indirect }
+          - { api: 34, gpu: guest }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,7 +38,7 @@ jobs:
           cp android/app/build/outputs/apk/debug/app-debug.apk studio-stiker-uji.apk
           ls -la *.apk
       - uses: actions/upload-artifact@v4
-        with: { name: apk, path: studio-stiker.apk }
+        with: { name: 'apk-${{ matrix.api }}-${{ matrix.gpu }}', path: studio-stiker.apk }
       - name: Nyalakan KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -37,16 +46,16 @@ jobs:
       - name: Uji di emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
           ram-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           script: node android/uji/uji.mjs || (adb logcat -d | grep -E "StudioStiker|chromium:|Adreno|GLES|FATAL" | tail -80; exit 1)
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: hasil-uji, path: hasil }
+        with: { name: 'hasil-${{ matrix.api }}-${{ matrix.gpu }}', path: hasil }
       - name: Terbitkan
         if: github.ref == 'refs/heads/main'
         env: { GH_TOKEN: '${{ github.token }}' }

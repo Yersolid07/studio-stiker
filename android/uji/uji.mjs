@@ -9,7 +9,7 @@ let hal;for(let i=0;i<60&&!hal;i++){await tidur(2000);try{const pid=teks('shell'
 pasti(hal,'WebView terbuka');console.log((await(await fetch('http://127.0.0.1:9333/json/version')).json()).Browser);
 const ws=new WebSocket(hal.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j});let no=0;const T={};
 ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){T[m.id](m);delete T[m.id]}else if(m.method=='Runtime.exceptionThrown')console.log('JS',m.params.exceptionDetails.exception?.description)};
-const kirim=(method,params={})=>new Promise(r=>{T[++no]=r;ws.send(JSON.stringify({id:no,method,params}))});await kirim('Runtime.enable');
+const kirim=(method,params={})=>new Promise(r=>{T[++no]=r;ws.send(JSON.stringify({id:no,method,params}))});ws.onclose=()=>{console.log('GAGAL: sambungan ke aplikasi terputus');process.exit(1)};await kirim('Runtime.enable');
 const js=async e=>{const r=await kirim('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true});if(r.result.exceptionDetails)throw Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result.result.value};
 const foto=n=>fs.writeFileSync(`hasil/${n}.png`,adb('exec-out','screencap','-p'));
 const tunggu=async(e,p,s=60)=>{for(let i=0;i<s*2;i++){if(await js(e))return;await tidur(500)}foto('gagal');throw Error('Terlalu lama menunggu: '+p)};
